@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { displayNumber } from '#lib/index.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -7,6 +8,8 @@
 	import SEO from '#lib/components/SEO.svelte';
 	import { twemojiAction } from '#lib/utils/twemoji.ts';
 	import type { PageData } from './$types';
+	import { getArrayOfCurrencies, TipCurrency, type StripeTip } from '#lib/tips.ts';
+	import { HttpMethod, JSONStringifySafe } from '#lib';
 
 	export let data: PageData;
 
@@ -32,31 +35,41 @@
 			.replace(/[^a-z0-9 ]/gi, '');
 	}
 
-	type Currency = 'thb' | 'usd' | 'gbp' | 'jpy';
-	const currencies: Currency[] = ['thb', 'usd', 'gbp', 'jpy'];
-	const currencyFlags: Record<Currency, string> = {
-		thb: '🇹🇭',
-		usd: '🇺🇸',
-		gbp: '🇬🇧',
-		jpy: '🇯🇵'
+	const currencyFlags: Record<TipCurrency, string> = {
+		[TipCurrency.ThaiBaht]: '🇹🇭',
+		[TipCurrency.USDollar]: '🇺🇸',
+		[TipCurrency.BritishPound]: '🇬🇧',
+		[TipCurrency.JapaneseYen]: '🇯🇵'
 	};
-	const minimumAmounts: Record<Currency, number> = {
-		thb: 20,
-		usd: 1,
-		gbp: 1,
-		jpy: 100
+	const minimumAmounts: Record<TipCurrency, number> = {
+		[TipCurrency.ThaiBaht]: 20,
+		[TipCurrency.USDollar]: 1,
+		[TipCurrency.BritishPound]: 1,
+		[TipCurrency.JapaneseYen]: 100
 	};
-	const maximumAmounts: Record<Currency, number> = {
-		thb: 5000,
-		usd: 100,
-		gbp: 100,
-		jpy: 20000
+	const maximumAmounts: Record<TipCurrency, number> = {
+		[TipCurrency.ThaiBaht]: 5000,
+		[TipCurrency.USDollar]: 100,
+		[TipCurrency.BritishPound]: 100,
+		[TipCurrency.JapaneseYen]: 20000
 	};
-	let currency: Currency = 'thb';
+	let currency: TipCurrency = TipCurrency.ThaiBaht;
+	let amount: number | undefined = minimumAmounts[currency];
 	$: minimumAmount = minimumAmounts[currency];
 	$: maximumAmount = maximumAmounts[currency];
+	$: if (amount === undefined || amount < minimumAmount || amount > maximumAmount) {
+		amount = minimumAmount;
+	}
 	let submitting = false;
 	let errorMessage = '';
+
+	function formatAmountOnBlur(event: FocusEvent) {
+		const input = event.currentTarget;
+		if (!(input instanceof HTMLInputElement) || !input.value) return;
+
+		const value = Number(input.value);
+		if (Number.isFinite(value)) input.value = value.toFixed(2);
+	}
 
 	async function submitTip(event: SubmitEvent) {
 		if (submitting) return;
@@ -67,16 +80,19 @@
 		errorMessage = '';
 		const data = new FormData(form);
 
+		const checkoutPath: string = '/api/tip/checkout';
+		const payload: StripeTip = {
+			displayName: data.get('displayName') as string,
+			amount: Number(data.get('amount')),
+			currency: data.get('currency') as TipCurrency,
+			message: data.get('message') as string | undefined
+		};
+
 		try {
-			const response = await fetch('/api/tip/checkout', {
-				method: 'POST',
+			const response = await fetch(checkoutPath, {
+				method: HttpMethod.Post,
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					displayName: data.get('displayName'),
-					amount: data.get('amount'),
-					currency: data.get('currency'),
-					message: data.get('message')
-				})
+				body: JSONStringifySafe(payload)
 			});
 			const result: unknown = await response.json();
 			if (!response.ok) {
@@ -110,7 +126,7 @@
 
 <SEO title="Tip" description="Support the work of Lucian Solutions" />
 
-<section class="content-section flex min-h-screen items-center justify-center px-4 py-16">
+<section class="content-section flex min-h-screen items-center justify-center p-4">
 	<ContainerGlassBlack class="mx-auto w-full max-w-lg lg:max-w-5xl">
 		<div class="grid lg:grid-cols-2">
 			<div class="relative hidden overflow-hidden lg:block">
@@ -139,8 +155,7 @@
 						role="status"
 						class="rounded-xl border border-white/20 bg-white/10 p-4 text-sm text-green-500"
 					>
-						<i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>Thank you! Your tip has
-						been paid.
+						<i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>Thank you for investing in Lucian Solutions!
 					</p>
 				{:else if data.checkoutStatus === 'pending'}
 					<p
@@ -155,7 +170,7 @@
 						role="status"
 						class="rounded-xl border border-white/20 bg-white/10 p-4 text-sm text-[#D3AF37]"
 					>
-						<i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>You left Checkout. If you
+						<i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>You left checkout. If you
 						already paid, please check your payment before trying again.
 					</p>
 				{:else if data.checkoutStatus === 'unverified'}
@@ -187,12 +202,15 @@
 						name="amount"
 						min={minimumAmount}
 						max={maximumAmount}
+						bind:value={amount}
+						on:blur={formatAmountOnBlur}
+						placeholder="0.00"
 						step={currency === 'jpy' ? 1 : 0.01}
 						required
-						class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white shadow-lg backdrop-blur-md transition-colors placeholder:text-white/60 focus:border-white/50 focus:ring-2 focus:ring-white/30 focus:outline-none"
+						class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-2xl text-white shadow-lg backdrop-blur-md transition-colors placeholder:text-white/60 focus:border-white/50 focus:ring-2 focus:ring-white/30 focus:outline-none"
 					/>
-					<span class="text-white/70">
-						Allowed: {minimumAmount}–{maximumAmount}
+					<span class="text-white/70 text-xs">
+						Allowed: {displayNumber(minimumAmount)} – {displayNumber(maximumAmount)}
 						{currency.toUpperCase()}
 					</span>
 				</label>
@@ -200,7 +218,7 @@
 				<fieldset class="flex flex-col gap-2 text-sm font-medium">
 					<legend class="mb-2 uppercase"><i class="fas fa-coins me-1"></i>Currency</legend>
 					<div class="grid grid-cols-2 gap-3">
-						{#each currencies as option (option)}
+						{#each getArrayOfCurrencies() as option (option)}
 							<label
 								class={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium text-white shadow-lg backdrop-blur-md transition-all duration-300 focus-within:ring-2 focus-within:ring-white/50 hover:bg-white/20 ${
 									currency === option
@@ -223,7 +241,7 @@
 				</fieldset>
 
 				<label class="flex flex-col gap-2 text-sm font-medium">
-					<span class="uppercase"><i class="fas fa-message me-1"></i>Message <span class="text-white/60">(optional)</span></span>
+					<span class="uppercase"><i class="fas fa-message me-1"></i>Message <span class="text-white/60 text-xs">(optional)</span></span>
 					<textarea
 						name="message"
 						placeholder="Write a message"
@@ -246,12 +264,12 @@
 					<ButtonGlass
 						type="submit"
 						disabled={submitting}
-						class="btn w-full border-[#D3AF37]! bg-[#D3AF37]! font-bold text-nowrap text-black! uppercase hover:border-[#BE9E32]! hover:bg-[#BE9E32]! disabled:cursor-not-allowed disabled:opacity-60"
+						class="btn w-full border-base-content! bg-base-content! font-bold text-nowrap text-black! uppercase disabled:cursor-not-allowed disabled:opacity-60"
 					>
 						<i class="fa-solid fa-credit-card"></i>{submitting ? 'Opening checkout...' : 'Checkout'}
 					</ButtonGlass>
 					<a
-						class="text-sm text-[#D3AF37] decoration-[#D3AF37] underline-offset-4 transition-colors hover:underline"
+						class="text-sm text-base-content decoration-base-content underline-offset-4 transition-colors hover:underline"
 						href="https://ko-fi.com/sirlucian"
 						target="_blank"
 						rel="noopener noreferrer"

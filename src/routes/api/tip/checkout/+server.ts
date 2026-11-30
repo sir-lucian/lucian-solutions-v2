@@ -1,7 +1,8 @@
 import { type RequestHandler } from '@sveltejs/kit';
 import { STRIPE_RETURN_ORIGIN, STRIPE_SECRET_KEY } from '$app/env/private';
 import Stripe from 'stripe';
-import { parseTipAmount, type TipCurrency } from '#lib/server/tips.ts';
+import type { TipCurrency } from '#lib/tips.ts';
+import { parseTipAmount } from '#lib/server/tips.ts';
 
 function isCurrency(value: string): value is TipCurrency {
 	return value === 'thb' || value === 'usd' || value === 'gbp' || value === 'jpy';
@@ -60,7 +61,10 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const { displayName, amount, currency, message } = body;
-	if (typeof displayName !== 'string' || typeof amount !== 'string') {
+	if (
+		typeof displayName !== 'string' ||
+		(typeof amount !== 'string' && typeof amount !== 'number')
+	) {
 		return new Response(JSON.stringify({ error: 'Display name and amount are required.' }), { status: 400 });
 	}
 
@@ -82,7 +86,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const selectedCurrency = currency;
-	const amountMinor = parseTipAmount(amount, selectedCurrency);
+	const amountMinor = parseTipAmount(String(amount), selectedCurrency);
 	if (amountMinor === null) {
 		return new Response(
 			JSON.stringify({ error: 'Amount is outside the allowed range for the selected currency.' }),
