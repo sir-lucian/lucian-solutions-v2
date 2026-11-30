@@ -2,6 +2,7 @@
 	import ContainerGlassBlack from '#lib/components/containers/ContainerGlassBlack.svelte';
 	import ButtonGlass from '#lib/components/buttons/ButtonGlass.svelte';
 	import SEO from '#lib/components/SEO.svelte';
+	import { twemojiAction } from '#lib/utils/twemoji.ts';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -16,6 +17,12 @@
 
 	type Currency = 'thb' | 'usd' | 'gbp' | 'jpy';
 	const currencies: Currency[] = ['thb', 'usd', 'gbp', 'jpy'];
+	const currencyFlags: Record<Currency, string> = {
+		thb: '🇹🇭',
+		usd: '🇺🇸',
+		gbp: '🇬🇧',
+		jpy: '🇯🇵'
+	};
 	const minimumAmounts: Record<Currency, number> = {
 		thb: 20,
 		usd: 1,
@@ -179,7 +186,7 @@
 					<div class="grid grid-cols-2 gap-3">
 						{#each currencies as option (option)}
 							<label
-								class={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/20 ${
+								class={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium text-white shadow-lg backdrop-blur-md transition-all duration-300 focus-within:ring-2 focus-within:ring-white/50 hover:bg-white/20 ${
 									currency === option
 										? 'border-white/50 bg-white/20'
 										: 'border-white/20 bg-white/10'
@@ -190,8 +197,9 @@
 									name="currency"
 									value={option}
 									bind:group={currency}
-									class="accent-white"
+									class="sr-only"
 								/>
+								<span aria-hidden="true" use:twemojiAction>{currencyFlags[option]}</span>
 								{option.toUpperCase()}
 							</label>
 						{/each}
