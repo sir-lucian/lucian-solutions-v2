@@ -138,6 +138,11 @@
 					alt=""
 					class="absolute inset-0 h-full w-full object-cover"
 				/>
+				<img
+					src="https://files.lucian.solutions/files/posts/2024/2025-01-01-01-2.png"
+					alt=""
+					class="tip-image-fade absolute inset-0 h-full w-full object-cover"
+				/>
 				<div
 					class="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent from-80% to-black/80"
 				></div>
@@ -296,3 +301,30 @@
 		</div>
 	</ContainerGlassBlack>
 </section>
+
+<style>
+	.tip-image-fade {
+		animation: tip-image-fade 20s linear infinite;
+	}
+
+	@keyframes tip-image-fade {
+		0%,
+		42.5% {
+			opacity: 0;
+		}
+		50%,
+		92.5% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tip-image-fade {
+			animation: none;
+			opacity: 0;
+		}
+	}
+</style>
