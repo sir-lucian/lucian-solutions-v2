@@ -19,6 +19,11 @@
 			"title": "Fanarts",
 			"path": "/fanarts",
 			"icon": "fa-solid fa-images"
+		},
+		{
+			"title": "Tip",
+			"path": "/tip",
+			"icon": "fa-solid fa-mug-hot"
 		}
 	]
 }
