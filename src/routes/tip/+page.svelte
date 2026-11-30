@@ -68,7 +68,7 @@
 		if (!(input instanceof HTMLInputElement) || !input.value) return;
 
 		const value = Number(input.value);
-		if (Number.isFinite(value)) input.value = value.toFixed(2);
+		if (Number.isFinite(value)) input.value = Number(value.toFixed(2)).toString();
 	}
 
 	async function submitTip(event: SubmitEvent) {
