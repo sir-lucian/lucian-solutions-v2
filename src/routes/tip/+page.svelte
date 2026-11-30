@@ -243,22 +243,25 @@
 					</p>
 				{/if}
 
-				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<div class="flex flex-col items-center gap-3">
+					<ButtonGlass
+						type="submit"
+						disabled={submitting}
+						class="btn w-full border-[#D3AF37]! bg-[#D3AF37]! font-bold text-nowrap text-black! uppercase hover:border-[#BE9E32]! hover:bg-[#BE9E32]! disabled:cursor-not-allowed disabled:opacity-60"
+					>
+						<i class="fa-solid fa-credit-card"></i>{submitting ? 'Opening checkout...' : 'Checkout'}
+					</ButtonGlass>
 					<a
-						class="btn h-auto rounded-xl border-[#D3AF37] bg-[#D3AF37] px-6 py-3 font-bold text-nowrap text-black uppercase hover:border-[#b9972f] hover:bg-[#b9972f]"
+						class="text-sm text-[#D3AF37] decoration-[#D3AF37] underline-offset-4 transition-colors hover:underline"
 						href="https://ko-fi.com/sirlucian"
 						target="_blank"
 						rel="noopener noreferrer"
 					>
-						<i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Tip on Ko-fi
+						Tip on Ko-fi directly<i
+							class="fa-solid fa-arrow-up-right-from-square ms-2"
+							aria-hidden="true"
+						></i>
 					</a>
-					<ButtonGlass
-						type="submit"
-						disabled={submitting}
-						class="w-full font-bold text-nowrap uppercase disabled:cursor-not-allowed disabled:opacity-60"
-					>
-						<i class="fa-solid fa-credit-card"></i>{submitting ? 'Opening checkout...' : 'Checkout'}
-					</ButtonGlass>
 				</div>
 			</form>
 		</div>
