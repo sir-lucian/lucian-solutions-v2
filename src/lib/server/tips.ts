@@ -1,10 +1,10 @@
 export type TipCurrency = 'thb' | 'usd' | 'gbp' | 'jpy';
 
 const currencyRules: Record<TipCurrency, { decimals: number; minimum: number; maximum: number }> = {
-	thb: { decimals: 2, minimum: 2000, maximum: 100000 },
+	thb: { decimals: 2, minimum: 2000, maximum: 500000 },
 	usd: { decimals: 2, minimum: 100, maximum: 10000 },
 	gbp: { decimals: 2, minimum: 100, maximum: 10000 },
-	jpy: { decimals: 0, minimum: 100, maximum: 10000 }
+	jpy: { decimals: 0, minimum: 100, maximum: 20000 }
 };
 
 export function parseTipAmount(amount: string, currency: TipCurrency): number | null {

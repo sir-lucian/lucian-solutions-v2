@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { afterNavigate, goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ContainerGlassBlack from '#lib/components/containers/ContainerGlassBlack.svelte';
 	import ButtonGlass from '#lib/components/buttons/ButtonGlass.svelte';
 	import SEO from '#lib/components/SEO.svelte';
@@ -6,6 +9,20 @@
 	import type { PageData } from './$types';
 
 	export let data: PageData;
+
+	afterNavigate(() => {
+		const url = new URL(window.location.href);
+		if (url.search) {
+			url.search = '';
+			void goto(url.hash ? resolve(`tip#${url.hash.slice(1)}`) : resolve('/tip'), {
+				state: page.state,
+				shallow: true,
+				replace: true
+			}).catch((error) => {
+				console.error('Failed to clear checkout query parameters:', error);
+			});
+		}
+	});
 
 	export function sanitizedDisplayName(name: string): string {
 		if (!name.trim()) return '';
@@ -30,10 +47,10 @@
 		jpy: 100
 	};
 	const maximumAmounts: Record<Currency, number> = {
-		thb: 1000,
+		thb: 5000,
 		usd: 100,
 		gbp: 100,
-		jpy: 10000
+		jpy: 20000
 	};
 	let currency: Currency = 'thb';
 	$: minimumAmount = minimumAmounts[currency];
