@@ -86,7 +86,7 @@
 							<!-- No # in menu bar -->
 						{:else}
 							<a
-								href={resolve(item.path as '/posts' | '/fanarts')}
+								href={resolve(item.path as '/posts' | '/fanarts' | '/tip')}
 								class="hover:text-white"
 								onclick={() => {
 									// check if path changes, if it does, start loading
@@ -155,7 +155,7 @@
 						<!-- No # in menu bar -->
 					{:else}
 						<a
-							href={resolve(item.path as '/posts' | '/fanarts')}
+							href={resolve(item.path as '/posts' | '/fanarts' | '/tip')}
 							class="w-full hover:text-white"
 							onclick={() => {
 								const targetPath = `${item.path}`;
