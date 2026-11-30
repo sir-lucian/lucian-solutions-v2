@@ -41,6 +41,12 @@
 		[TipCurrency.BritishPound]: '🇬🇧',
 		[TipCurrency.JapaneseYen]: '🇯🇵'
 	};
+	const currencySymbols: Record<TipCurrency, string> = {
+		[TipCurrency.ThaiBaht]: '฿',
+		[TipCurrency.USDollar]: '$',
+		[TipCurrency.BritishPound]: '£',
+		[TipCurrency.JapaneseYen]: '¥'
+	};
 	const minimumAmounts: Record<TipCurrency, number> = {
 		[TipCurrency.ThaiBaht]: 20,
 		[TipCurrency.USDollar]: 1,
@@ -54,9 +60,10 @@
 		[TipCurrency.JapaneseYen]: 20000
 	};
 	let currency: TipCurrency = TipCurrency.ThaiBaht;
-	let amount: number | undefined = minimumAmounts[currency];
+	let amount: number | undefined;
 	$: minimumAmount = minimumAmounts[currency];
 	$: maximumAmount = maximumAmounts[currency];
+	$: amount = minimumAmounts[currency];
 	$: if (amount === undefined || amount < minimumAmount || amount > maximumAmount) {
 		amount = minimumAmount;
 	}
@@ -197,18 +204,27 @@
 
 				<label class="flex flex-col gap-2 text-sm font-medium">
 					<span class="uppercase"><i class="fas fa-hashtag me-1"></i>Amount</span>
-					<input
-						type="number"
-						name="amount"
-						min={minimumAmount}
-						max={maximumAmount}
-						bind:value={amount}
-						on:blur={formatAmountOnBlur}
-						placeholder="0.00"
-						step={currency === 'jpy' ? 1 : 0.01}
-						required
-						class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-2xl text-white shadow-lg backdrop-blur-md transition-colors placeholder:text-white/60 focus:border-white/50 focus:ring-2 focus:ring-white/30 focus:outline-none"
-					/>
+					<div
+						class="flex rounded-xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md transition-colors focus-within:border-white/50 focus-within:ring-2 focus-within:ring-white/30"
+					>
+						<span
+							aria-hidden="true"
+							class="flex items-center rounded-l-xl border-r border-white/20 px-4 text-2xl"
+							>{currencySymbols[currency]}</span
+						>
+						<input
+							type="number"
+							name="amount"
+							min={minimumAmount}
+							max={maximumAmount}
+							bind:value={amount}
+							on:blur={formatAmountOnBlur}
+							placeholder="0.00"
+							step={currency === 'jpy' ? 1 : 0.01}
+							required
+							class="min-w-0 flex-1 rounded-r-xl bg-transparent px-4 py-3 text-2xl text-white placeholder:text-white/60 focus:outline-none"
+						/>
+					</div>
 					<span class="text-white/70 text-xs">
 						Allowed: {displayNumber(minimumAmount)} – {displayNumber(maximumAmount)}
 						{currency.toUpperCase()}
