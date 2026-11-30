@@ -169,7 +169,7 @@
 				{/if}
 
 				<label class="flex flex-col gap-2 text-sm font-medium">
-					<span>Display name</span>
+					<span class="uppercase"><i class="fas fa-signature me-1"></i>Display Name</span>
 					<input
 						type="text"
 						name="displayName"
@@ -181,11 +181,10 @@
 				</label>
 
 				<label class="flex flex-col gap-2 text-sm font-medium">
-					<span>Amount to tip</span>
+					<span class="uppercase"><i class="fas fa-hashtag me-1"></i>Amount</span>
 					<input
 						type="number"
 						name="amount"
-						placeholder="Amount to tip"
 						min={minimumAmount}
 						max={maximumAmount}
 						step={currency === 'jpy' ? 1 : 0.01}
@@ -199,7 +198,7 @@
 				</label>
 
 				<fieldset class="flex flex-col gap-2 text-sm font-medium">
-					<legend class="mb-2">Currency</legend>
+					<legend class="mb-2 uppercase"><i class="fas fa-coins me-1"></i>Currency</legend>
 					<div class="grid grid-cols-2 gap-3">
 						{#each currencies as option (option)}
 							<label
@@ -224,7 +223,7 @@
 				</fieldset>
 
 				<label class="flex flex-col gap-2 text-sm font-medium">
-					<span>Message <span class="text-white/60">(optional)</span></span>
+					<span class="uppercase"><i class="fas fa-message me-1"></i>Message <span class="text-white/60">(optional)</span></span>
 					<textarea
 						name="message"
 						placeholder="Write a message"
