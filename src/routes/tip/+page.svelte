@@ -63,10 +63,6 @@
 	let amount: number | undefined;
 	$: minimumAmount = minimumAmounts[currency];
 	$: maximumAmount = maximumAmounts[currency];
-	$: amount = minimumAmounts[currency];
-	$: if (amount === undefined || amount < minimumAmount || amount > maximumAmount) {
-		amount = minimumAmount;
-	}
 	let submitting = false;
 	let errorMessage = '';
 
