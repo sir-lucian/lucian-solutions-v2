@@ -9,16 +9,6 @@
 
     const socials: SocialLink[] = [
         {
-            title: 'Twitter',
-            path: 'https://x.com/sirlucian_',
-            icon: 'fa-brands fa-x-twitter'
-        },
-        {
-            title: 'Bluesky',
-            path: 'https://bsky.app/profile/lucian.solutions',
-            icon: 'fa-brands fa-bluesky'
-        },
-        {
             title: 'Instagram',
             path: 'https://www.instagram.com/sir_lucian_/',
             icon: 'fa-brands fa-instagram'

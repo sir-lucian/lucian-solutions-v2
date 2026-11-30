@@ -1,4 +1,4 @@
-export type TipCurrency = 'thb' | 'usd' | 'gbp' | 'jpy';
+import type { TipCurrency } from '#lib/tips.ts';
 
 const currencyRules: Record<TipCurrency, { decimals: number; minimum: number; maximum: number }> = {
 	thb: { decimals: 2, minimum: 2000, maximum: 500000 },

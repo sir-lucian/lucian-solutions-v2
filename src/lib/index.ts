@@ -1,4 +1,11 @@
-export const appVersion = "1.0.1";
+export const appVersion = "3.0.1";
+
+export enum HttpMethod {
+    Get = 'GET',
+    Post = 'POST',
+    Put = 'PUT',
+    Delete = 'DELETE'
+}
 
 // Interfaces
 export interface Button {
@@ -136,4 +143,16 @@ export function isTheSamePath(path1: string, path2: string): boolean {
 
 export function isObjectAndHasKeyInObject(obj: unknown, key: string): boolean {
     return typeof obj === 'object' && obj !== null && key in obj;
+}
+
+export function JSONStringifySafe(obj: unknown): string {
+    try {
+        return JSON.stringify(obj);
+    } catch {
+        return '';
+    }
+}
+
+export function displayNumber(value: number, decimals: number = 2): string {
+    return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
