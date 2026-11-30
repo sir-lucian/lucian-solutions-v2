@@ -129,7 +129,7 @@
 
 <SEO title="Tip" description="Support the work of Lucian Solutions" />
 
-<section class="content-section flex min-h-screen items-center justify-center p-4">
+<section class="content-section flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
 	<ContainerGlassBlack class="mx-auto w-full max-w-lg lg:max-w-5xl">
 		<div class="grid lg:grid-cols-2">
 			<div class="relative hidden overflow-hidden lg:block">

@@ -8,6 +8,16 @@ html {
 	scroll-behavior: smooth;
 }
 
+section#video-background {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100vh;
+	overflow: hidden;
+	z-index: 0;
+	pointer-events: none;
+}
+
 i.icon-fix {
     transform: translateY(-0.08rem);
 }

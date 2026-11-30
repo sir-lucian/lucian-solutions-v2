@@ -24,7 +24,18 @@
 	<MenuBar />
 {/if}
 
-<div class={page.url.pathname !== '/' && !page.error ? 'pt-16' : ''}>
+{#if page.url.pathname !== '/' && !page.error}
+	<section id="video-background" aria-hidden="true">
+		<video autoplay muted loop playsinline class="h-full w-full object-cover">
+			<source src="/assets/ls-video-bg.mp4" type="video/mp4" />
+		</video>
+		<div class="absolute inset-0 bg-black/50"></div>
+	</section>
+{/if}
+
+<div
+	class={`relative z-10 ${page.url.pathname !== '/' && !page.error ? 'pt-16' : ''}`}
+>
 	{@render children()}
 </div>
 
