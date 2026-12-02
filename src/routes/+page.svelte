@@ -188,10 +188,6 @@
 							I'm working full time as a lead developer at an undisclosed state-owned
 							enterprise.
 						</p>
-						<p>
-							In my free time, I enjoy contributing to open source projects, designing patterns for
-							rhythm games, making illustrations, and exploring new technologies in web development.
-						</p>
 						<div class="flex w-full flex-wrap md:flex-nowrap items-center gap-2">
 							<ButtonGlass
 								class="h-12 w-full md:max-w-48 min-w-0 shrink-0 gap-2 px-0"
