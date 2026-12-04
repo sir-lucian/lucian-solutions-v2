@@ -110,7 +110,10 @@ export const POST: RequestHandler = async ({ request }) => {
 				}
 			],
 			metadata,
-			payment_intent_data: { metadata },
+			payment_intent_data: {
+				...(normalizedMessage ? { description: normalizedMessage } : {}),
+				metadata
+			},
 			success_url: `${returnOrigin}/tip?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
 			cancel_url: `${returnOrigin}/tip?checkout=cancelled`
 		});
