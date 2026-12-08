@@ -138,7 +138,22 @@
 										class="h-4 w-4"
 										loading="lazy"
 									/>
-								</i>Webring
+								</i>Webring<i
+									class="fa-solid fa-arrow-up-right-from-square ms-2"
+									aria-hidden="true"
+								></i>
+							</ButtonGlass>
+							<ButtonGlass
+								class="md:text-md gap-2 px-4 py-2 text-xs font-bold text-white uppercase shadow-2xl md:px-8 md:py-4"
+								title="VGen"
+								openNewWindow={true}
+								href="https://vgen.co/sirlucian"
+							>
+								<img src="/assets/vgen-link.svg" alt="" aria-hidden="true" class="h-4 w-4" />
+								VGen<i
+									class="fa-solid fa-arrow-up-right-from-square ms-2"
+									aria-hidden="true"
+								></i>
 							</ButtonGlass>
 						</div>
 					</div>
