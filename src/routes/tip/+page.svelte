@@ -6,6 +6,7 @@
 	import ContainerGlassBlack from '#lib/components/containers/ContainerGlassBlack.svelte';
 	import ButtonGlass from '#lib/components/buttons/ButtonGlass.svelte';
 	import SEO from '#lib/components/SEO.svelte';
+	import Footer from '#lib/components/Footer.svelte';
 	import { twemojiAction } from '#lib/utils/twemoji.ts';
 	import type { PageData } from './$types';
 	import { getArrayOfCurrencies, TipCurrency, type StripeTip } from '#lib/tips.ts';
@@ -300,6 +301,10 @@
 			</form>
 		</div>
 	</ContainerGlassBlack>
+</section>
+
+<section id="footer">
+	<Footer />
 </section>
 
 <style>
