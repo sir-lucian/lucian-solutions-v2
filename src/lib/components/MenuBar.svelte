@@ -112,7 +112,7 @@
 			</ButtonGlass>
 		</div>
 		<div
-			class="dropdown fixed inset-0 z-50 flex h-screen w-full flex-col items-center justify-start gap-6 bg-black/80 p-6 backdrop-blur-lg transition-opacity duration-300"
+			class="dropdown fixed inset-0 z-50 flex h-screen w-full flex-col items-center justify-start gap-6 overflow-y-auto overscroll-contain bg-black/80 p-6 backdrop-blur-lg transition-opacity duration-300"
 			class:opacity-100={dropdownOpen}
 			class:opacity-0={!dropdownOpen}
 			class:pointer-events-none={!dropdownOpen}
@@ -123,7 +123,7 @@
 		>
 			<button
 				type="button"
-				class="self-end text-2xl text-white hover:text-gray-300 cursor-pointer"
+				class="shrink-0 self-end text-2xl text-white hover:text-gray-300 cursor-pointer"
 				onclick={closeDropdown}
 				aria-label="Close menu"
 			>
@@ -134,7 +134,7 @@
 				{#if item.path === '/'}
 					<a
 						href={resolve('/')}
-						class="w-full hover:text-white"
+						class="w-full shrink-0 hover:text-white"
 						onclick={() => {
 							const targetPath = '/';
 							if (!isTheSamePath(page.url.pathname, targetPath)) {
@@ -156,7 +156,7 @@
 					{:else}
 						<a
 							href={resolve(item.path as '/posts' | '/fanarts' | '/tip')}
-							class="w-full hover:text-white"
+							class="w-full shrink-0 hover:text-white"
 							onclick={() => {
 								const targetPath = `${item.path}`;
 								if (!isTheSamePath(page.url.pathname, targetPath)) {

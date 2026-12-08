@@ -81,10 +81,10 @@
 			<Container>
 				<ContainerGlassBlack>
 					<div
-						class="relative my-8 flex flex-col items-center justify-center gap-6 px-3 py-12 text-center transition-opacity duration-1000"
+						class="relative my-2 flex flex-col items-center justify-center gap-4 px-3 py-6 text-center transition-opacity duration-1000 md:my-8 md:gap-6 md:py-12"
 					>
 						<div
-							class={`relative my-4 w-full ${fontsLoaded ? 'opacity-100' : 'opacity-0'}`}
+							class={`relative my-2 w-full md:my-4 ${fontsLoaded ? 'opacity-100' : 'opacity-0'}`}
 							id="home-title-container"
 						>
 							<h1
@@ -171,9 +171,9 @@
 <div class="relative" id="content">
 	<section id="about" class="content-section">
 		<Container id="about-me-section">
-			<ContainerGlassBlack class="p-8">
+			<ContainerGlassBlack class="p-6 md:p-8">
 				<div
-					class="flex w-full flex-row flex-wrap items-center justify-center gap-6 lg:flex-nowrap py-8"
+					class="flex w-full flex-row flex-wrap items-center justify-center gap-6 py-2 md:py-8 lg:flex-nowrap"
 				>
 					<div class="shrink-0 relative">
 						<img
@@ -241,9 +241,9 @@
 				<i class="fa-solid fa-briefcase"></i> Public Portfolio
 			</h2>
 
-			<div class="flex flex-col gap-8">
+			<div class="flex flex-col gap-4 md:gap-8">
 				{#each pagePortfolioItems as item, index (item.id)}
-					<ContainerGlassBlack class="p-8">
+					<ContainerGlassBlack class="p-6 md:p-8">
 						<PublicPortfolio
 							title={item.title}
 							htmlParagraphs={item.htmlParagraphs as unknown as HtmlParagraph[]}
@@ -294,7 +294,6 @@
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
-		min-height: 100vh;
 		scroll-margin-top: 80px; /* adjust to match navbar height */
 	}
 
@@ -311,7 +310,17 @@
 	}
 
 	section.content-section {
-		padding: 3rem 0;
+		padding: 1.5rem 0;
+	}
+
+	@media (min-width: 48rem) {
+		section#about {
+			min-height: 100vh;
+		}
+
+		section.content-section {
+			padding: 3rem 0;
+		}
 	}
 
 	.title {
