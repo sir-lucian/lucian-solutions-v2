@@ -13,7 +13,7 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={height} />
 
 {#if y > height}
-	<div class="fixed bottom-6 right-6 z-50 lg:hidden" transition:fade={{ duration: 200 }}>
+	<div class="fixed bottom-6 right-6 z-50" transition:fade={{ duration: 200 }}>
 		<ButtonGlass onclick={goToTop} class="btn-circle shadow-lg" aria-label="Go to top">
 			<i class="fas fa-arrow-up"></i>
 		</ButtonGlass>

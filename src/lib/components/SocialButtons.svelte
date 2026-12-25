@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { resolve } from '$app/paths';
 
     interface SocialLink {
         title: string;
@@ -20,22 +19,12 @@
         }
     ];
 
-    const setExternalHref = (node: HTMLAnchorElement, href: string) => {
-        node.href = href;
-
-        return {
-            update(nextHref: string) {
-                node.href = nextHref;
-            }
-        };
-    };
 </script>
 <div>
     {#each socials as social (social.title)}
         <a
-            use:setExternalHref={social.path}
             class="hover:text-primary mx-2"
-            href={resolve('/')}
+            href={social.path}
             title={social.title}
             target="_blank"
             rel="noopener noreferrer"

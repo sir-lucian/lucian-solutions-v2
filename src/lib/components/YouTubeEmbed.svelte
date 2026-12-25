@@ -1,6 +1,11 @@
 <script lang="ts">
-	export let width: string = 'w-full';
-    export let videoFooter: string = '';
+	import type { Snippet } from 'svelte';
+
+	let { width = 'w-full', videoFooter = '', children }: {
+		width?: string;
+		videoFooter?: string;
+		children?: Snippet;
+	} = $props();
 </script>
 
 <div class={width}>
@@ -9,7 +14,7 @@
 		style="padding-top: 56.25%;"
 	>
 		<div class="absolute top-0 left-0 h-full w-full">
-			<slot></slot>
+			{@render children?.()}
 		</div>
 	</div>
     {#if videoFooter}

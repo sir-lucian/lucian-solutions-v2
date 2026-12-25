@@ -8,21 +8,24 @@
 	import { PUBLIC_FILE_SERVER_URL } from '$app/env/public';
 	import { onDestroy } from 'svelte';
 	import { type MediaItem } from '#lib/index.ts';
+	import { fromAction } from 'svelte/attachments';
 
-	export let media: Media[] | MediaItem[] = [];
-	export let allPostMedia: Media[] | MediaItem[] = [];
+	let { media = [], allPostMedia = [] }: {
+		media?: Media[] | MediaItem[];
+		allPostMedia?: Media[] | MediaItem[];
+	} = $props();
 
-	let isLightboxOpen = false;
-	let lightboxIndex = 0;
+	let isLightboxOpen = $state(false);
+	let lightboxIndex = $state(0);
 
 	// Map to track loaded state of images
-	let loadedImages: Record<string, boolean> = {};
+	let loadedImages: Record<string, boolean> = $state({});
 
 	// Map to track whether an image's `src` has been assigned (is visible or forced)
-	let visibleImages: Record<string, boolean> = {};
+	let visibleImages: Record<string, boolean> = $state({});
 
 	// Cache whether a given original src has a .webp preview available
-	let webpAvailable: Record<string, boolean | undefined> = {};
+	let webpAvailable: Record<string, boolean | undefined> = $state({});
 
 	async function checkWebpFor(originalSrc: string) {
 		if (webpAvailable[originalSrc] !== undefined) return;
@@ -37,7 +40,7 @@
 	}
 
 	// Cache whether a given original src has a .webm preview available (for gifs)
-	let webmAvailable: Record<string, boolean | undefined> = {};
+	let webmAvailable: Record<string, boolean | undefined> = $state({});
 
 	async function checkWebmFor(originalSrc: string) {
 		if (webmAvailable[originalSrc] !== undefined) return;
@@ -144,9 +147,9 @@
 	}
 
 	// Filter only image media for the lightbox from the complete set if available
-	$: lightboxImages = ((allPostMedia.length > 0 ? allPostMedia : media).filter(
+	let lightboxImages = $derived(((allPostMedia.length > 0 ? allPostMedia : media).filter(
 		(m) => m.type === 'image'
-	)) as Media[];
+	)) as Media[]);
 
 	function openLightbox(item: Media | MediaItem) {
 		const index = lightboxImages.findIndex((img) => img.imgSrc === item.imgSrc);
@@ -160,14 +163,14 @@
 		isLightboxOpen = false;
 	}
 
-	$: hasYoutube = media.some((m) => m.type === MediaType.YouTube);
+	let hasYoutube = $derived(media.some((m) => m.type === MediaType.YouTube));
 
 	// Determine if we need the special layout for odd number of items > 1
 	// If odd > 1, the last 3 items will share a row (3 columns), others will be in pairs (2 columns)
 	// To achieve this with a single grid, we use a 6-column grid:
 	// - Normal items span 3 columns (2 per row)
 	// - Last 3 items span 2 columns (3 per row)
-	$: isOddLayout = media.length > 1 && media.length % 2 !== 0;
+	let isOddLayout = $derived(media.length > 1 && media.length % 2 !== 0);
 </script>
 
 {#if isLightboxOpen}
@@ -190,10 +193,10 @@
 				></iframe>
 			</YouTubeEmbed>
 		{:else if media[0].type === MediaType.Image}
-				{@const src = `${PUBLIC_FILE_SERVER_URL}${media[0].imgSrc}`}
-				{@const assignedSrc = visibleImages[src] ? src : undefined}
-				{@const previewAssignedSrc = assignedSrc && webpAvailable[src] ? `${src}.webp` : assignedSrc}
-				{@const previewVideoSrc = assignedSrc && webmAvailable[src] ? `${src}.webm` : undefined}
+				{const src = $derived(`${PUBLIC_FILE_SERVER_URL}${media[0].imgSrc}`)}
+				{const assignedSrc = $derived(visibleImages[src] ? src : undefined)}
+				{const previewAssignedSrc = $derived(assignedSrc && webpAvailable[src] ? `${src}.webp` : assignedSrc)}
+				{const previewVideoSrc = $derived(assignedSrc && webmAvailable[src] ? `${src}.webm` : undefined)}
 			<div class="relative w-full overflow-hidden rounded-lg shadow-lg">
 				{#if !loadedImages[src]}
 					{#if !assignedSrc}
@@ -225,8 +228,8 @@
 						loop
 						preload="metadata"
 						class={`h-auto w-full max-w-full cursor-zoom-in transition duration-300 hover:brightness-90 ${!loadedImages[src] ? 'opacity-0' : 'opacity-100'}`}
-						on:click={() => openLightbox(media[0])}
-						on:loadeddata={() => handleImageLoad(src)}
+						onclick={() => openLightbox(media[0])}
+						onloadeddata={() => handleImageLoad(src)}
 					>
 						<span class="text-xs text-neutral-400 text-center px-3 overflow-protection"><i class="fa-solid fa-circle-exclamation"></i> Your browser does not support the video tag</span>
 					</video>
@@ -238,10 +241,10 @@
 						alt={media[0].altText || 'Image'}
 						loading={media[0].imgLazyLoad ? 'lazy' : 'eager'}
 						decoding="async"
-						use:deferLoad={{ key: src, lazy: media[0].imgLazyLoad !== false }}
+						{@attach fromAction(deferLoad, () => ({ key: src, lazy: media[0].imgLazyLoad !== false }))}
 						class={`h-auto w-full max-w-full cursor-zoom-in transition duration-300 hover:brightness-90 ${!loadedImages[src] ? 'opacity-0' : 'opacity-100'}`}
-						on:click={() => openLightbox(media[0])}
-						on:load={() => handleImageLoad(src)}
+						onclick={() => openLightbox(media[0])}
+						onload={() => handleImageLoad(src)}
 					/>
 				{/if}
 			</div>
@@ -251,7 +254,7 @@
 	<div class={`grid grid-cols-1 gap-4 ${isOddLayout ? 'md:grid-cols-6' : 'md:grid-cols-2'}`}>
 		
 		{#each media as item, index}
-			{@const isLastThree = isOddLayout && index >= media.length - 3}
+			{const isLastThree = $derived(isOddLayout && index >= media.length - 3)}
 			<div
 				class={`w-full overflow-hidden rounded-lg shadow-lg ${hasYoutube ? 'aspect-video' : 'aspect-square'}
 				${isOddLayout ? (isLastThree ? 'md:col-span-2' : 'md:col-span-3') : ''}
@@ -272,10 +275,10 @@
 						></iframe>
 					</YouTubeEmbed>
 				{:else if item.type === MediaType.Image}
-					{@const src = `${PUBLIC_FILE_SERVER_URL}${item.imgSrc}`}
-					{@const assignedSrc = visibleImages[src] ? src : undefined}
-					{@const previewAssignedSrc = assignedSrc && webpAvailable[src] ? `${src}.webp` : assignedSrc}
-					{@const previewVideoSrc = assignedSrc && webmAvailable[src] ? `${src}.webm` : undefined}
+					{const src = $derived(`${PUBLIC_FILE_SERVER_URL}${item.imgSrc}`)}
+					{const assignedSrc = $derived(visibleImages[src] ? src : undefined)}
+					{const previewAssignedSrc = $derived(assignedSrc && webpAvailable[src] ? `${src}.webp` : assignedSrc)}
+					{const previewVideoSrc = $derived(assignedSrc && webmAvailable[src] ? `${src}.webm` : undefined)}
 					<div class="relative h-full w-full bg-neutral-800">
 						{#if !loadedImages[src]}
 							{#if !assignedSrc}
@@ -298,8 +301,6 @@
 								</div>
 							{/if}
 						{/if}
-						<!-- svelte-ignore a11y-click-events-have-key-events -->
-						<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 						{#if previewVideoSrc}
 							<video
 								src={previewVideoSrc}
@@ -309,21 +310,22 @@
 								loop
 								preload="metadata"
 								class={`h-full w-full cursor-zoom-in object-cover transition duration-300 hover:brightness-90 ${!loadedImages[src] ? 'opacity-0' : 'opacity-100'}`}
-								on:click={() => openLightbox(item)}
-								on:loadeddata={() => handleImageLoad(src)}
+								onclick={() => openLightbox(item)}
+								onloadeddata={() => handleImageLoad(src)}
 							>
 								<span class="text-xs text-neutral-400 text-center px-3 overflow-protection"><i class="fa-solid fa-circle-exclamation"></i> Your browser does not support the video tag</span>
 							</video>
 						{:else}
+							<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 							<img
 								src={previewAssignedSrc}
 								alt={item.altText || 'Image'}
 								loading={item.imgLazyLoad ? 'lazy' : 'eager'}
 								decoding="async"
-								use:deferLoad={{ key: src, lazy: item.imgLazyLoad !== false }}
+								{@attach fromAction(deferLoad, () => ({ key: src, lazy: item.imgLazyLoad !== false }))}
 								class={`h-full w-full cursor-zoom-in object-cover transition duration-300 hover:brightness-90 ${!loadedImages[src] ? 'opacity-0' : 'opacity-100'}`}
-								on:click={() => openLightbox(item)}
-								on:load={() => handleImageLoad(src)}
+								onclick={() => openLightbox(item)}
+								onload={() => handleImageLoad(src)}
 							/>
 						{/if}
 					</div>

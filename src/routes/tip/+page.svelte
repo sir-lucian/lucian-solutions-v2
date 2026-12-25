@@ -8,17 +8,17 @@
 	import SEO from '#lib/components/SEO.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import { twemojiAction } from '#lib/utils/twemoji.ts';
+	import { fromAction } from 'svelte/attachments';
 	import type { PageData } from './$types';
 	import { getArrayOfCurrencies, TipCurrency, type StripeTip } from '#lib/tips.ts';
 	import { HttpMethod, JSONStringifySafe } from '#lib';
 
-	export let data: PageData;
+	let { data }: { data: PageData } = $props();
 
 	afterNavigate(() => {
-		const url = new URL(window.location.href);
-		if (url.search) {
-			url.search = '';
-			void goto(url.hash ? resolve(`tip#${url.hash.slice(1)}`) : resolve('/tip'), {
+		const { search, hash } = window.location;
+		if (search) {
+			void goto(hash ? resolve(`tip#${hash.slice(1)}`) : resolve('/tip'), {
 				state: page.state,
 				shallow: true,
 				replace: true
@@ -60,12 +60,12 @@
 		[TipCurrency.BritishPound]: 100,
 		[TipCurrency.JapaneseYen]: 20000
 	};
-	let currency: TipCurrency = TipCurrency.ThaiBaht;
-	let amount: number | undefined;
-	$: minimumAmount = minimumAmounts[currency];
-	$: maximumAmount = maximumAmounts[currency];
-	let submitting = false;
-	let errorMessage = '';
+	let currency: TipCurrency = $state(TipCurrency.ThaiBaht);
+	let amount: number | undefined = $state();
+	let minimumAmount = $derived(minimumAmounts[currency]);
+	let maximumAmount = $derived(maximumAmounts[currency]);
+	let submitting = $state(false);
+	let errorMessage = $state('');
 
 	function formatAmountOnBlur(event: FocusEvent) {
 		const input = event.currentTarget;
@@ -76,6 +76,7 @@
 	}
 
 	async function submitTip(event: SubmitEvent) {
+		event.preventDefault();
 		if (submitting) return;
 		const form = event.currentTarget;
 		if (!(form instanceof HTMLFormElement)) return;
@@ -152,7 +153,7 @@
 				method="POST"
 				action="/api/tip/checkout"
 				class="flex flex-col gap-6 p-6 text-white sm:p-8"
-				on:submit|preventDefault={submitTip}
+				onsubmit={submitTip}
 			>
 				<div class="text-center">
 					<h1 class="text-3xl font-bold uppercase"><i class="fa fa-coffee me-2"></i>Leave a Tip</h1>
@@ -220,7 +221,7 @@
 							min={minimumAmount}
 							max={maximumAmount}
 							bind:value={amount}
-							on:blur={formatAmountOnBlur}
+							onblur={formatAmountOnBlur}
 							placeholder="0.00"
 							step={currency === 'jpy' ? 1 : 0.01}
 							required
@@ -251,7 +252,7 @@
 									bind:group={currency}
 									class="sr-only"
 								/>
-								<span aria-hidden="true" use:twemojiAction>{currencyFlags[option]}</span>
+								<span aria-hidden="true" {@attach fromAction(twemojiAction)}>{currencyFlags[option]}</span>
 								{option.toUpperCase()}
 							</label>
 						{/each}

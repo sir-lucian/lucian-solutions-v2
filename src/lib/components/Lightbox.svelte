@@ -1,24 +1,25 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import { type Media } from '#lib/index.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { PUBLIC_FILE_SERVER_URL } from '$app/env/public';
 
-	export let images: Media[];
-	export let startIndex: number = 0;
-	 
-	export let onClose: () => void;
+	let { images, startIndex = 0, onClose }: {
+		images: Media[];
+		startIndex?: number;
+		onClose: () => void;
+	} = $props();
 
-	let index = startIndex;
-	let isLoading = true;
-	let hasSwiped = false;
+	let index = $state(untrack(() => startIndex));
+	let isLoading = $state(true);
+	let hasSwiped = $state(false);
 
 	// Swipe handling variables
 	let touchStartX = 0;
 	let touchEndX = 0;
 	const minSwipeDistance = 50;
 
-	$: currentImage = images[index];
+	let currentImage = $derived(images[index]);
 
 	function nextImage(e?: Event) {
 		if (e) e.stopPropagation();
@@ -72,11 +73,9 @@
 
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
-		return {
-			destroy() {
-				if (node.parentNode) {
-					node.parentNode.removeChild(node);
-				}
+		return () => {
+			if (node.parentNode) {
+				node.parentNode.removeChild(node);
 			}
 		};
 	}
@@ -101,26 +100,25 @@
 	});
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} />
 
-<!-- svelte-ignore a11y-click-events-have-key-events -->
-<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-	use:portal
+	{@attach portal}
 	class="fixed inset-0 z-9999 flex items-center justify-center bg-black/80 backdrop-blur-md"
 	transition:fade={{ duration: 200 }}
-	on:click={() => {
+	onclick={() => {
 		hasSwiped = false;
 		onClose();
 	}}
-	on:touchstart={handleTouchStart}
-	on:touchend={handleTouchEnd}
+	ontouchstart={handleTouchStart}
+	ontouchend={handleTouchEnd}
 >
 	<!-- Close Button -->
 	<button
 		class="btn btn-circle btn-ghost absolute right-4 top-4 z-50 text-white"
         aria-label="Close Lightbox"
-		on:click={(e) => {
+		onclick={(e) => {
 			e.stopPropagation();
 			hasSwiped = false;
 			onClose();
@@ -134,28 +132,25 @@
 		<button
 			class="btn btn-circle btn-ghost absolute left-4 z-50 text-white hidden md:flex"
             aria-label="Previous Image"
-			on:click={prevImage}
+			onclick={prevImage}
 		>
 			<i class="fa-solid fa-chevron-left text-2xl"></i>
 		</button>
 	{/if}
 
 	<!-- Image Container -->
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 	<div
 		class="relative flex h-full w-full items-center justify-center p-4"
 	>
 		{#key index}
-			<!-- svelte-ignore a11y-click-events-have-key-events -->
-			<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 			<img
 				src={PUBLIC_FILE_SERVER_URL + (currentImage.imgSrc ?? '')}
 				alt={currentImage.altText || 'Lightbox Image'}
 				class={`absolute max-h-[calc(100%-2rem)] max-w-[calc(100%-2rem)] object-contain shadow-2xl rounded-lg transition-opacity duration-500 ease-in-out ${isLoading ? 'opacity-0' : 'opacity-100'}`}
 				draggable="false"
-				on:click={(e) => e.stopPropagation()}
-				on:load={() => isLoading = false}
+				onclick={(e) => e.stopPropagation()}
+				onload={() => isLoading = false}
 			/>
 			{#if isLoading}
 				<div class="absolute inset-0 flex items-center justify-center z-40 pointer-events-none flex-col gap-2">
@@ -183,7 +178,7 @@
 		<button
 			class="btn btn-circle btn-ghost absolute right-4 z-50 text-white hidden md:flex"
             aria-label="Next Image"
-			on:click={nextImage}
+			onclick={nextImage}
 		>
 			<i class="fa-solid fa-chevron-right text-2xl"></i>
 		</button>
