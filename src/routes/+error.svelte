@@ -15,7 +15,7 @@
             <div class="text-xl uppercase tracking-widest">{page.error?.message ?? 'An unexpected error occurred'}</div>
             <div class="flex flex-row gap-4 items-center justify-start mt-6">
                 <ButtonGlass class="gap-2" onclick={() => history.back()}><i class="fa-solid fa-undo"></i>Back</ButtonGlass>
-                <button class="btn btn-secondary gap-2" on:click={() => window.location.href = '/'}><i class="fa-solid fa-home"></i>Home</button>
+                <button class="btn btn-secondary gap-2" onclick={() => window.location.href = '/'}><i class="fa-solid fa-home"></i>Home</button>
             </div>
         </div>
     </div>

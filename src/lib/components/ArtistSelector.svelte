@@ -3,9 +3,11 @@
     import type { Art } from '#lib';
 	import BadgeGlass from "./badges/BadgeGlass.svelte";
 
-    export let artists: { name: string; slug?: string | null; items: Art[] }[] = [];
-    export let selectedArtist: string | null = null;
-    export let onSelect: ((artistName: string) => void) | undefined = undefined;
+    let { artists = [], selectedArtist = null, onSelect }: {
+        artists?: { name: string; slug?: string | null; items: Art[] }[];
+        selectedArtist?: string | null;
+        onSelect?: (artistName: string) => void;
+    } = $props();
 
     function handleClick(name: string) {
         if (onSelect) {

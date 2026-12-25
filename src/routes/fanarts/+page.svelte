@@ -10,7 +10,7 @@
 	import type { Art, Media as MediaTypeDef, FanartItem } from '#lib';
 
 	// Page data provided by +page.ts
-	export let data: { fanarts?: FanartItem[] };
+	let { data }: { data: { fanarts?: FanartItem[] } } = $props();
 
 	// Runes states
 	import { writable } from 'svelte/store';
@@ -20,7 +20,6 @@
 	import ArtistSelector from '#lib/components/ArtistSelector.svelte';
 
 	let fanarts = writable<FanartItem[]>([]);
-	let artists = writable<{ name: string; slug?: string | null; items: Art[] }[]>([]); // { name, slug, items }
 	let selectedArtist = writable<string | null>(null);
 	let isLoading = writable(true);
 
@@ -49,7 +48,7 @@
 		}
 	});
 
-	$: {
+	let artists = $derived.by(() => {
 		// Build artists list from fetched fanarts
 		const list: { name: string; slug?: string | null; items: Art[] }[] = [];
 		$fanarts.forEach((f: FanartItem) => {
@@ -67,8 +66,8 @@
 		for (const a of list) {
 			a.items = (a.items || []).slice().reverse();
 		}
-		artists.set(list);
-	}
+		return list;
+	});
 
 	function artistLabel(a: { name: string; slug?: string | null }) {
 		return a.slug ? `${a.name} (${a.slug})` : a.name;
@@ -110,19 +109,9 @@
 		</div>
 
 		<ArtistSelector
-			artists={$artists}
+			{artists}
 			selectedArtist={$selectedArtist}
-			onSelect={(artistName) => {
-				selectedArtist.set(artistName);
-				// Scroll to the selected artist's section
-				const section = document.getElementById(`artist-section-${artistName}`);
-				const defaultBox = document.getElementById(`gallery-box`);
-				if (section) {
-					section.scrollIntoView({ behavior: 'smooth' });
-				} else if (defaultBox) {
-					defaultBox.scrollIntoView({ behavior: 'smooth' });
-				}
-			}}
+			onSelect={(artistName) => selectedArtist.set(artistName)}
 		/>
 
 		<div class="flex flex-col gap-8">
@@ -156,7 +145,7 @@
 						</div>
 					</ContainerGlassBlack>
 				{:else}
-					{#each $artists.filter((a) => a.name === $selectedArtist) as artist (artist.name)}
+					{#each artists.filter((a) => a.name === $selectedArtist) as artist (artist.name)}
 						<ContainerGlassBlack class="mb-4 p-4" id={`artist-section-${artist.name}`}>
 							<header class="mb-4 flex items-center justify-between">
 								<h3 class="text-2xl font-bold text-white">

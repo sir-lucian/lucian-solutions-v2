@@ -1,5 +1,5 @@
 <script lang="ts">
-	export let isLoading: boolean = false;
+	let { isLoading = false }: { isLoading?: boolean } = $props();
 </script>
 
 <div class="fixed inset-0 z-50 flex flex-col justify-end bg-black/50 transition-opacity duration-300 {isLoading ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}" id="loading-badge-container">

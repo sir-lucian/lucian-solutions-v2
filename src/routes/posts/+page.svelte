@@ -8,6 +8,7 @@
 	import SEO from '#lib/components/SEO.svelte';
 	import Container from '#lib/components/Container.svelte';
 	import ImageViewer from '#lib/components/ImageViewer.svelte';
+	import LiquidGlassToolTip from '#lib/components/LiquidGlassToolTip.svelte';
 	import ButtonGlass from '#lib/components/buttons/ButtonGlass.svelte';
 	import ButtonGlassBlack from '#lib/components/buttons/ButtonGlassBlack.svelte';
 	import BadgeGlass from '#lib/components/badges/BadgeGlass.svelte';
@@ -163,10 +164,9 @@
 	let selectedYear: number | null = $state(null);
 	let selectedMonthIndex: number | null = $state(null);
 	let singlePostId: string | null = $state(null);
+	let isCopyingPostLink = $state(false);
 	let copiedPostId: string | null = $state(null);
-	let copyTimeout: NodeJS.Timeout;
 	let isInitialized = $state(false);
-	let holdFirstYearClick = $state(false); // Used to control scroll behavior when clicking year filter for first time with singlePostId active
 
 	$effect(() => {
 		const s = page.url.searchParams.get('s');
@@ -278,14 +278,9 @@
 		singlePostId = null;
 		await goto(resolve('/posts'), { replace: true });
 		window.scrollTo({ top: 0, behavior: 'smooth' });
-		holdFirstYearClick = false;
 	}
 
 	async function selectFilter(year: number, monthIndex: number | null = null) {
-		const yearChanged = selectedYear !== year;
-		if (yearChanged) {
-			holdFirstYearClick = false; // reset holdFirstYearClick when changing to a different year filter
-		}
 		selectedYear = year;
 		selectedMonthIndex = monthIndex;
 		searchQuery = '';
@@ -293,15 +288,9 @@
 		if (singlePostId) {
 			singlePostId = null;
 			await goto(resolve('/posts'), { replace: true });
-		} else {
-			await tick();
-			if (year && !monthIndex && !holdFirstYearClick) {
-				holdFirstYearClick = true;
-				// Don't scroll to main content on first year click if singlePostId was active since user is likely trying to clear that filter by clicking the year again
-			} else {
-				scrollToMainContent();
-			}
 		}
+		await tick();
+		window.scrollTo({ top: 0, behavior: 'smooth' });
 	}
 
 	async function performSearch() {
@@ -318,28 +307,29 @@
 		if (e.key === 'Enter') performSearch();
 	}
 
-	function copyPostLink(postId: string) {
-		const url = new URL(window.location.href);
+	function getPostLink(postId: string) {
+		const url = new URL(page.url.href);
 		url.searchParams.set('s', postId);
-		navigator.clipboard
-			.writeText(url.toString())
-			.then(() => {
-				copiedPostId = postId;
-				if (copyTimeout) clearTimeout(copyTimeout);
-				copyTimeout = setTimeout(() => {
-					copiedPostId = null;
-				}, 2000);
-			})
-			.catch((err) => console.error('Failed to copy: ', err));
+		return url.href;
 	}
 
-	function scrollToMainContent() {
-		const el = document.getElementById('main-content');
-		holdFirstYearClick = false;
-		if (el) {
-			el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	async function copyPostLink(postId: string) {
+		if (isCopyingPostLink || copiedPostId !== null) return;
+
+		isCopyingPostLink = true;
+		try {
+			await navigator.clipboard.writeText(getPostLink(postId));
+			copiedPostId = postId;
+			setTimeout(() => {
+				copiedPostId = null;
+			}, 2000);
+		} catch (err) {
+			console.error('Failed to copy: ', err);
+		} finally {
+			isCopyingPostLink = false;
 		}
 	}
+
 	let currentSeo = $derived.by(() => {
 		const postId = page.url.searchParams.get('s');
 		const post = postId
@@ -423,16 +413,6 @@
 				{/each}
 			</ul>
 		</div>
-		{#if isSticky}
-			<div class="mt-2 flex-none border-t border-neutral-700 pt-2">
-				<ButtonGlass
-					class="w-full gap-2"
-					onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-				>
-					<i class="fa-solid fa-arrow-up"></i> Go To Top
-				</ButtonGlass>
-			</div>
-		{/if}
 	</ContainerGlassBlack>
 {/snippet}
 
@@ -533,31 +513,54 @@
 
 									<div class="flex flex-col gap-8">
 										{#each monthGroup.posts as post}
+											{const isCopied = $derived(copiedPostId === post.id)}
 											<ContainerGlassBlack
 												id={`post-${post.id}`}
 												role="article"
 												class="scroll-mt-24 p-6"
 											>
 												<header class="mb-4">
-													<div class="flex items-start justify-between gap-4">
+													<div class="flex flex-wrap items-start justify-between gap-4">
 														<h3 class="text-2xl font-bold text-primary">
 															<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 															{@html twemojiParse(post.title)}
 														</h3>
-														<ButtonGlass
-															class="h-8 shrink-0 gap-2 px-3 text-xs"
-															onclick={() => copyPostLink(post.id)}
-															aria-label="Copy link to post"
-															title="Copy link to post"
-														>
-															{#if copiedPostId === post.id}
-																<i class="fa-solid fa-check"></i>
-																<span>Copied Link to Post</span>
-															{:else}
-																<i class="fa-solid fa-share-nodes"></i>
-																Share
+														<div class="ml-auto flex shrink-0 items-center gap-4">
+															<LiquidGlassToolTip text="Link copied" open={isCopied} placement="left">
+																<button
+																	type="button"
+																	class={[
+																		'enabled:cursor-pointer enabled:hover:text-primary',
+																		{ 'text-green-400': isCopied }
+																	]}
+																	disabled={isCopyingPostLink || copiedPostId !== null}
+																	onclick={() => copyPostLink(post.id)}
+																	aria-label="Copy link to post"
+																	title={isCopied ? undefined : 'Copy link to post'}
+																>
+																	{#if isCopied}
+																		<i class="fa-solid fa-check fa-lg" aria-hidden="true"></i>
+																	{:else}
+																		<i class="fa-regular fa-copy fa-lg" aria-hidden="true"></i>
+																	{/if}
+																</button>
+															</LiquidGlassToolTip>
+															{#if !singlePostId}
+																<!-- eslint-disable svelte/no-navigation-without-resolve -- Use the same absolute URL as the clipboard action. -->
+																<a
+																	class="hover:text-primary"
+																	href={getPostLink(post.id)}
+																	aria-label="View post"
+																	title="View post"
+																>
+																	<i
+																		class="fa-solid fa-arrow-up-right-from-square fa-lg"
+																		aria-hidden="true"
+																	></i>
+																</a>
+																<!-- eslint-enable svelte/no-navigation-without-resolve -->
 															{/if}
-														</ButtonGlass>
+														</div>
 													</div>
 													<div class="mt-2 flex flex-wrap items-center gap-4 text-sm font-bold">
 														<span class="flex items-center gap-2">
@@ -583,7 +586,7 @@
 
 												<div class="flex flex-col gap-4">
 													{#if post.htmlItems}
-														{@const allPostMedia = getAllPostImages(post)}
+														{const allPostMedia = $derived(getAllPostImages(post))}
 														{#each post.htmlItems as item}
 															{#if item.type === HtmlType.Media && item.medias}
 																<ImageViewer media={mapMediaItems(item.medias)} {allPostMedia} />

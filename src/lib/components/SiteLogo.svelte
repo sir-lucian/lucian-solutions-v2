@@ -2,7 +2,7 @@
     import { resolve } from '$app/paths';
 
     export const logoPath: string = '/assets/ls-logo.png';
-    export let width: string = "w-full justify-center";
+    let { width = "w-full justify-center" }: { width?: string } = $props();
 </script>
 
 <div

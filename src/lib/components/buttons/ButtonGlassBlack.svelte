@@ -65,8 +65,7 @@
 		{...rest}
 	>
 		<div
-			class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
-			class:opacity-100={isHovering}
+			class={['pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300', { 'opacity-100': isHovering }]}
 			style="background: radial-gradient(600px circle at {x}px {y}px, rgba(255,255,255,0.1), transparent 40%);"
 		></div>
 		
@@ -84,8 +83,7 @@
 		{...rest}
 	>
 		<div
-			class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
-			class:opacity-100={isHovering}
+			class={['pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300', { 'opacity-100': isHovering }]}
 			style="background: radial-gradient(600px circle at {x}px {y}px, rgba(255,255,255,0.1), transparent 40%);"
 		></div>
 		

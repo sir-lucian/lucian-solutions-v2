@@ -188,11 +188,10 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
         id={"gallery-row-" + selfUniqueId}
-		class="gallery-row"
+		class={['gallery-row', { active: isDown }]}
 		bind:this={scrollContainer}
 		role="group"
 		aria-label="Carousel"
-		class:active={isDown}
 		onmousedown={handleMouseDown}
 		onmouseleave={handleMouseLeave}
 		onmouseup={handleMouseUp}
@@ -240,9 +239,7 @@
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="w-3 h-3 rounded-full cursor-pointer transition-colors duration-300"
-				class:bg-primary={i === activeIndex}
-				class:bg-neutral-600={i !== activeIndex}
+				class={['w-3 h-3 rounded-full cursor-pointer transition-colors duration-300', { 'bg-primary': i === activeIndex, 'bg-neutral-600': i !== activeIndex }]}
 				onclick={() => scrollToItem(i)}
 			></div>
 		{/each}

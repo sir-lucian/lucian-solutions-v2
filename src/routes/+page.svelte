@@ -21,12 +21,11 @@
 
 	const pagePortfolioItems: PortfolioItem[] = PortfolioItems.items as unknown as PortfolioItem[];
 
-	let isHovering: boolean = false;
-	let showEmail: boolean = false;
+	let showEmail = $state(false);
 
 	const logoPath: string = '/assets/ls-logo.png';
 
-	let fontsLoaded = false;
+	let fontsLoaded = $state(false);
 
 	onMount(async () => {
 		try {
@@ -43,9 +42,6 @@
 	});
 
 	const email = 'karnk' + '@' + 'lucian.solutions';
-	$: if (isHovering) {
-		// Placeholder
-	}
 </script>
 
 <SEO title="" description="Plan the work, work the plan" />
@@ -59,8 +55,6 @@
 
 <section
 	id="home"
-	on:mouseenter={() => (isHovering = true)}
-	on:mouseleave={() => (isHovering = false)}
 	aria-label="Scroll Down Indicator"
 >
 	<section id="top">

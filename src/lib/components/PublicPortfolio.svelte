@@ -5,10 +5,12 @@
 	import ButtonGlass from './buttons/ButtonGlass.svelte';
 	import ContainerGlassBlack from './containers/ContainerGlassBlack.svelte';
 
-	export let title: string;
-	export let htmlParagraphs: HtmlParagraph[] = [];
-	export let media: Media[] = [];
-	export let reverse: boolean = false;
+	let { title, htmlParagraphs = [], media = [], reverse = false }: {
+		title: string;
+		htmlParagraphs?: HtmlParagraph[];
+		media?: Media[];
+		reverse?: boolean;
+	} = $props();
 
 	const listFormat: string = 'inline-flex gap-2';
 </script>
